@@ -33,10 +33,10 @@ export default function ContactPage() {
       await apiRequest('/messages', {
         method: 'POST',
         body: {
-          name: formData.get('name'),
-          email: formData.get('email'),
-          subject: formData.get('subject'),
-          message: formData.get('message'),
+          senderName: formData.get('name'),
+          senderEmail: formData.get('email'),
+          subject: String(formData.get('subject')).trim() || 'Portfolio enquiry',
+          body: formData.get('message'),
         },
       })
       form.reset()

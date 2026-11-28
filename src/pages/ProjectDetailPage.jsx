@@ -43,7 +43,7 @@ export default function ProjectDetailPage() {
         <div className="detail-hero__meta"><span>{project.category || 'Selected work'}</span><span>{project.year || project.publishedAt || '2026'}</span><span>Sample case study</span></div>
         <h1>{project.title}</h1>
         <p>{project.summary}</p>
-        <div className={`detail-art detail-art--${project.art || 'signal'}`} aria-hidden="true"><span className="detail-art__ring" /><span className="detail-art__mark">{project.art === 'tiny' ? '°' : project.art === 'common' ? 'here' : 'signal'}</span><span className="detail-art__foot">AN EXERCISE IN PAYING ATTENTION</span></div>
+        {project.imageUrl ? <img className="detail-art detail-art__image" src={project.imageUrl} alt={`Preview of ${project.title}`} /> : <div className={`detail-art detail-art--${project.art || 'signal'}`} aria-hidden="true"><span className="detail-art__ring" /><span className="detail-art__mark">{project.art === 'tiny' ? '°' : project.art === 'common' ? 'here' : 'signal'}</span><span className="detail-art__foot">AN EXERCISE IN PAYING ATTENTION</span></div>}
       </header>
 
       <div className="detail-overview">

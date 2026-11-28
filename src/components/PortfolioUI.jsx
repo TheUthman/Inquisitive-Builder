@@ -27,11 +27,13 @@ export function SourceNote({ error, className = '' }) {
 export function ProjectCard({ project, index = 0 }) {
   return (
     <Link className={`project-card project-card--${project.art || 'signal'}`} to={`/projects/${project.slug}`}>
-      <div className="project-card__art" aria-hidden="true">
-        <div className="project-art__grid" />
-        {project.art === 'signal' && <div className="signal-art"><span /><span /><span /><span /><b>signal<br />/ noise</b></div>}
-        {project.art === 'common' && <div className="common-art"><span className="common-art__sun" /><span className="common-art__path" /><i /><i /><i /></div>}
-        {project.art === 'tiny' && <div className="tiny-art"><span /><span /><span /><span /><b>°</b></div>}
+      <div className="project-card__art">
+        {project.imageUrl ? <img className="project-card__image" src={project.imageUrl} alt="" /> : <>
+          <div className="project-art__grid" />
+          {project.art === 'signal' && <div className="signal-art"><span /><span /><span /><span /><b>signal<br />/ noise</b></div>}
+          {project.art === 'common' && <div className="common-art"><span className="common-art__sun" /><span className="common-art__path" /><i /><i /><i /></div>}
+          {project.art === 'tiny' && <div className="tiny-art"><span /><span /><span /><span /><b>°</b></div>}
+        </>}
         <span className="project-card__art-index">0{index + 1}</span>
       </div>
       <div className="project-card__meta">

@@ -34,14 +34,11 @@ export default function AdminDashboard() {
   const isLoading = messagesQuery.isLoading
   const needsSignIn = messagesQuery.error?.status === 401 || messagesQuery.error?.status === 403
   const profileData = profileQuery.data?.data || profileQuery.data || profile
-  const profileEducation = (Array.isArray(profileData.education) ? profileData.education[0] : profileData.education) || {}
-  const profileInterests = Array.isArray(profileData.interests) ? profileData.interests : []
-  const profileSocialLinks = Array.isArray(profileData.socialLinks || profileData.social_links) ? (profileData.socialLinks || profileData.social_links) : []
   const projectList = normalizeCollection(projectsQuery.data?.data || projectsQuery.data)
   const messageList = normalizeCollection(messagesQuery.data?.data || messagesQuery.data)
   const articleList = normalizeCollection(articlesQuery.data?.data || articlesQuery.data)
   const technologyList = normalizeCollection(technologiesQuery.data?.data || technologiesQuery.data)
-  const ownerName = profileData.name || 'Your name here'
+  const ownerName = profileData.displayName || profileData.name || 'Your name here'
   const ownerInitials = ownerName.split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase()
 
   async function handleSaveProfile(event) {
@@ -53,19 +50,12 @@ export default function AdminDashboard() {
       await apiRequest('/admin/profile', {
         method: 'PUT',
         body: {
-          name: values.get('name'),
-          role: values.get('role'),
+          displayName: values.get('name'),
           headline: values.get('headline'),
           shortBio: values.get('shortBio'),
           biography: values.get('biography'),
           location: values.get('location'),
-          email: values.get('email'),
-          education: [{ qualification: values.get('qualification'), institution: values.get('institution'), year: values.get('educationYear') }],
-          interests: String(values.get('interests')).split(',').map((item) => item.trim()).filter(Boolean),
-          socialLinks: [
-            { label: 'GitHub', url: values.get('githubUrl') },
-            { label: 'LinkedIn', url: values.get('linkedinUrl') },
-          ].filter((item) => item.url),
+          availability: values.get('availability'),
         },
       })
       await profileQuery.mutate()
@@ -91,12 +81,11 @@ export default function AdminDashboard() {
         body: {
           title,
           slug: title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
-          category: values.get('category'),
           summary: values.get('summary'),
           description: values.get('summary'),
-          goal: values.get('goal'),
-          technologies: String(values.get('technologies')).split(',').map((item) => item.trim()).filter(Boolean),
-          status: values.get('status'),
+          outcome: values.get('goal'),
+          imageUrl: String(values.get('imageUrl')).trim() || null,
+          status: String(values.get('status')).toUpperCase(),
           featured: values.get('featured') === 'on',
         },
       })
@@ -135,17 +124,18 @@ export default function AdminDashboard() {
     setSaving(true)
     setFormNotice('')
     try {
-      await apiRequest('/admin/articles', {
+      const article = await apiRequest('/admin/articles', {
         method: 'POST',
         body: {
           title,
           slug: title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
           excerpt: values.get('excerpt'),
-          contentMarkdown: values.get('content'),
-          tags: String(values.get('tags')).split(',').map((item) => item.trim()).filter(Boolean),
-          status: values.get('status'),
+          content: values.get('content'),
         },
       })
+      if (values.get('status') === 'published') {
+        await apiRequest(`/admin/articles/${encodeURIComponent(article.id)}/publish`, { method: 'PATCH' })
+      }
       await articlesQuery.mutate()
       form.reset()
       setShowArticleForm(false)
@@ -206,20 +196,12 @@ export default function AdminDashboard() {
             {formNotice && <p className="admin-inline-notice" role="status"><Check aria-hidden="true" /> {formNotice}</p>}
             <form className="admin-project-form admin-profile-form" onSubmit={handleSaveProfile}>
               <div className="admin-project-form__top"><div><span className="eyebrow">A GOOD INTRODUCTION</span><h2>What should people know?</h2></div></div>
-              <label>Display name<input name="name" required maxLength={120} defaultValue={profileData.name || ''} /></label>
-              <label>Professional role<input name="role" required maxLength={160} defaultValue={profileData.role || ''} /></label>
+              <label>Display name<input name="name" required maxLength={120} defaultValue={profileData.displayName || profileData.name || ''} /></label>
+              <label>Availability<input name="availability" maxLength={180} defaultValue={profileData.availability || ''} placeholder="Open to thoughtful collaborations" /></label>
               <label>Headline<input name="headline" maxLength={180} defaultValue={profileData.headline || ''} /></label>
               <label>Short introduction<textarea name="shortBio" rows="2" maxLength={300} defaultValue={profileData.shortBio || ''} /></label>
               <label>Biography<textarea name="biography" rows="5" maxLength={5000} defaultValue={profileData.biography || ''} /></label>
               <label>Location<input name="location" maxLength={160} defaultValue={profileData.location || ''} /></label>
-              <label>Contact email<input name="email" type="email" maxLength={254} defaultValue={profileData.email || ''} /></label>
-              <div className="admin-form-divider"><span className="eyebrow">EDUCATION & INTERESTS</span></div>
-              <label>Qualification<input name="qualification" maxLength={180} defaultValue={profileEducation.qualification || ''} /></label>
-              <label>Institution<input name="institution" maxLength={180} defaultValue={profileEducation.institution || ''} /></label>
-              <label>Year or timeframe<input name="educationYear" maxLength={60} defaultValue={profileEducation.year || ''} /></label>
-              <label>Interests, separated by commas<input name="interests" maxLength={500} defaultValue={profileInterests.join(', ')} /></label>
-              <label>GitHub URL<input name="githubUrl" type="url" placeholder="https://github.com/your-name" defaultValue={profileSocialLinks.find((item) => item.label === 'GitHub')?.url || ''} /></label>
-              <label>LinkedIn URL<input name="linkedinUrl" type="url" placeholder="https://linkedin.com/in/your-name" defaultValue={profileSocialLinks.find((item) => item.label === 'LinkedIn')?.url || ''} /></label>
               <button className="button button--ink" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save profile'} <ArrowUpRight aria-hidden="true" /></button>
             </form>
           </>}
@@ -232,14 +214,14 @@ export default function AdminDashboard() {
           {activeSection === 'projects' && <>
             <div className="admin-page-title"><div><span className="eyebrow">YOUR WORK / CONTENT</span><h1>Projects</h1><p>Keep your selected work clear, current, and easy to explore.</p></div><button className="button button--ink" type="button" onClick={() => { setEditingProject(null); setShowProjectForm((shown) => !shown); setFormNotice('') }}><Plus aria-hidden="true" /> New project</button></div>
             {formNotice && <p className="admin-inline-notice" role="status"><Check aria-hidden="true" /> {formNotice}</p>}
-            {showProjectForm && <form className="admin-project-form" onSubmit={handleSaveProject}><div className="admin-project-form__top"><div><span className="eyebrow">{editingProject ? 'REFINE THE DETAILS' : 'A NEW IDEA'}</span><h2>{editingProject ? 'Update this project.' : 'Start a project entry.'}</h2></div><button type="button" className="admin-close-form" aria-label="Close project form" onClick={() => { setShowProjectForm(false); setEditingProject(null) }}>×</button></div><label>Project title<input name="title" required maxLength={120} defaultValue={editingProject?.title || ''} placeholder="A name worth remembering" /></label><label>Category<input name="category" required maxLength={80} defaultValue={editingProject?.category || ''} placeholder="Product, experiment…" /></label><label>Short summary<textarea name="summary" rows="3" required maxLength={300} defaultValue={editingProject?.summary || ''} placeholder="What was the question or useful idea?" /></label><label>Project goal<textarea name="goal" rows="3" maxLength={1000} defaultValue={editingProject?.goal || ''} placeholder="What should feel better after this work?" /></label><label>Technologies, separated by commas<input name="technologies" maxLength={300} defaultValue={(editingProject?.technologies || []).map((item) => typeof item === 'string' ? item : item.name).join(', ')} placeholder="React, Vite, CSS" /></label><label>Publication status<select name="status" defaultValue={String(editingProject?.status || 'draft').toLowerCase()}><option value="draft">Draft</option><option value="published">Published</option></select></label><label className="admin-checkbox"><input name="featured" type="checkbox" defaultChecked={Boolean(editingProject?.featured)} /> Feature this project on the homepage</label><button className="button button--ink" type="submit" disabled={saving}>{saving ? 'Saving…' : editingProject ? 'Update project' : 'Save project'} <ArrowUpRight aria-hidden="true" /></button></form>}
+            {showProjectForm && <form className="admin-project-form" onSubmit={handleSaveProject}><div className="admin-project-form__top"><div><span className="eyebrow">{editingProject ? 'REFINE THE DETAILS' : 'A NEW IDEA'}</span><h2>{editingProject ? 'Update this project.' : 'Start a project entry.'}</h2></div><button type="button" className="admin-close-form" aria-label="Close project form" onClick={() => { setShowProjectForm(false); setEditingProject(null) }}>×</button></div><label>Project title<input name="title" required maxLength={120} defaultValue={editingProject?.title || ''} placeholder="A name worth remembering" /></label><label>Short summary<textarea name="summary" rows="3" required maxLength={300} defaultValue={editingProject?.summary || ''} placeholder="What was the question or useful idea?" /></label><label>Preview image URL<input name="imageUrl" type="url" maxLength={2048} defaultValue={editingProject?.imageUrl || ''} placeholder="https://images.example.com/project.webp" /></label><label>Project outcome<textarea name="goal" rows="3" maxLength={1000} defaultValue={editingProject?.outcome || ''} placeholder="What changed or became better?" /></label><label>Publication status<select name="status" defaultValue={String(editingProject?.status || 'draft').toLowerCase()}><option value="draft">Draft</option><option value="published">Published</option></select></label><label className="admin-checkbox"><input name="featured" type="checkbox" defaultChecked={Boolean(editingProject?.featured)} /> Feature this project on the homepage</label><button className="button button--ink" type="submit" disabled={saving}>{saving ? 'Saving…' : editingProject ? 'Update project' : 'Save project'} <ArrowUpRight aria-hidden="true" /></button></form>}
             <section className="admin-panel"><div className="admin-panel__heading"><div><span className="eyebrow">CONTENT LIBRARY</span><h2>All projects</h2></div><span className="admin-count">{projectList.length} entries</span></div><ProjectTable projects={projectList} onAdd={() => { setEditingProject(null); setShowProjectForm(true) }} onEdit={(project) => { setEditingProject(project); setShowProjectForm(true); setFormNotice('') }} onDelete={handleDeleteProject} /></section>
           </>}
 
           {activeSection === 'articles' && <>
             <div className="admin-page-title"><div><span className="eyebrow">YOUR WRITING / CONTENT</span><h1>Journal</h1><p>Publish notes from the work, questions, and ideas you want to keep.</p></div><button className="button button--ink" type="button" onClick={() => { setShowArticleForm((shown) => !shown); setFormNotice('') }}><FilePlus2 aria-hidden="true" /> New entry</button></div>
             {formNotice && <p className="admin-inline-notice" role="status"><Check aria-hidden="true" /> {formNotice}</p>}
-            {showArticleForm && <form className="admin-project-form" onSubmit={handleCreateArticle}><div className="admin-project-form__top"><div><span className="eyebrow">A NOTE WORTH KEEPING</span><h2>Start a journal entry.</h2></div><button type="button" className="admin-close-form" aria-label="Close journal form" onClick={() => setShowArticleForm(false)}>×</button></div><label>Title<input name="title" required maxLength={180} placeholder="A useful question, a small discovery…" /></label><label>Short excerpt<textarea name="excerpt" rows="3" required maxLength={500} placeholder="What is this note about?" /></label><label>Article content<textarea name="content" rows="9" required maxLength={30000} placeholder="Write the full note. Markdown is supported by the connected API." /></label><label>Tags, separated by commas<input name="tags" maxLength={300} placeholder="Process, learning, engineering" /></label><label>Publication status<select name="status" defaultValue="draft"><option value="draft">Save as draft</option><option value="published">Publish now</option></select></label><button className="button button--ink" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save entry'} <ArrowUpRight aria-hidden="true" /></button></form>}
+            {showArticleForm && <form className="admin-project-form" onSubmit={handleCreateArticle}><div className="admin-project-form__top"><div><span className="eyebrow">A NOTE WORTH KEEPING</span><h2>Start a journal entry.</h2></div><button type="button" className="admin-close-form" aria-label="Close journal form" onClick={() => setShowArticleForm(false)}>×</button></div><label>Title<input name="title" required maxLength={180} placeholder="A useful question, a small discovery…" /></label><label>Short excerpt<textarea name="excerpt" rows="3" required maxLength={500} placeholder="What is this note about?" /></label><label>Article content<textarea name="content" rows="9" required maxLength={30000} placeholder="Write the full note. Markdown is supported by the connected API." /></label><label>Publication status<select name="status" defaultValue="draft"><option value="draft">Save as draft</option><option value="published">Publish now</option></select></label><button className="button button--ink" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save entry'} <ArrowUpRight aria-hidden="true" /></button></form>}
             <section className="admin-panel admin-panel--standalone"><div className="admin-panel__heading"><div><span className="eyebrow">PUBLISHED WRITING</span><h2>Journal entries</h2></div><span className="admin-count">{articleList.length} published</span></div><div className="admin-record-list">{articleList.map((article) => <article key={article.id || article.slug}><span className="admin-record-icon"><BookOpen aria-hidden="true" /></span><div><b>{article.title}</b><small>{article.date || article.publishedAt || 'Published'} · {article.status || 'Published'}</small></div><ArrowDownLeft aria-hidden="true" /></article>)}{!articleList.length && <p className="admin-empty">Your next note can start here.</p>}</div></section>
           </>}
 
@@ -258,5 +240,5 @@ function ProjectTable({ projects, onAdd, onEdit, onDelete }) {
 
 function MessageList({ messages }) {
   if (!messages.length) return <div className="admin-empty-state admin-empty-state--small"><Mail aria-hidden="true" /><h3>Nothing waiting for a reply.</h3><p>New notes from your contact form will show up here.</p></div>
-  return <div className="admin-record-list">{messages.map((message) => <article key={message.id || message.email}><span className="admin-record-icon"><Mail aria-hidden="true" /></span><div><b>{message.name || 'New message'} <span>— {message.subject || 'Hello'}</span></b><small>{message.email} · {message.createdAt || message.created_at || 'Recently received'}</small></div><ArrowUpRight aria-hidden="true" /></article>)}</div>
+  return <div className="admin-record-list">{messages.map((message) => <article key={message.id || message.senderEmail}><span className="admin-record-icon"><Mail aria-hidden="true" /></span><div><b>{message.senderName || 'New message'} <span>— {message.subject || 'Hello'}</span></b><small>{message.senderEmail} · {message.submittedAt || 'Recently received'}</small></div><ArrowUpRight aria-hidden="true" /></article>)}</div>
 }

@@ -135,6 +135,7 @@ img, svg { display: block; }
 .project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 23px; }
 .project-card { min-width: 0; display: block; }
 .project-card__art { position: relative; aspect-ratio: 1.16 / 1; margin-bottom: 17px; overflow: hidden; background: #e6e3d8; transition: transform .3s ease; }
+.project-card__image { width: 100%; height: 100%; object-fit: cover; display: block; }
 .project-card:hover .project-card__art { transform: translateY(-4px); }
 .project-card--signal .project-card__art { background: #e2e1d7; }
 .project-card--common .project-card__art { background: #e9ded1; }
@@ -276,6 +277,7 @@ img, svg { display: block; }
 .detail-hero h1 { margin: 20px 0 10px; font-size: clamp(55px, 8vw, 88px); }
 .detail-hero > p { max-width: 670px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
 .detail-art { position: relative; height: clamp(230px, 40vw, 400px); display: grid; place-items: center; margin-top: 35px; overflow: hidden; background: #e3e3d9; }
+.detail-art__image { width: 100%; object-fit: cover; }
 :root[data-theme='dark'] .detail-art { background: #2a3029; }
 .detail-art--common { background: #e8ddd1; }
 .detail-art--tiny { background: #dce6dd; }
