@@ -249,7 +249,7 @@ img, svg { display: block; }
 .page-end-note p { margin: 0 auto 0 0; font-family: var(--serif); font-size: 20px; }
 
 .projects-page .page-intro { margin-bottom: 38px; }
-.projects-toolbar { display: flex; align-items: center; gap: 20px; min-height: 64px; margin-bottom: 25px; padding: 11px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.projects-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; min-height: 64px; margin-bottom: 25px; padding: 11px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .projects-toolbar__label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-family: var(--mono); font-size: 8px; letter-spacing: .08em; text-transform: uppercase; }
 .projects-toolbar__label svg { width: 14px; height: 14px; }
 .filter-list { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -257,8 +257,9 @@ img, svg { display: block; }
 .filter-chip:hover { border-color: var(--green); color: var(--ink); }
 .filter-chip.is-active { border-color: var(--green-dark); background: var(--green-dark); color: #fff; }
 .projects-count { margin-left: auto; color: var(--muted); font-family: var(--mono); font-size: 8px; letter-spacing: .08em; white-space: nowrap; }
-.projects-technology-filter { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-family: var(--mono); font-size: 12px; }
-.projects-technology-filter select { min-height: 34px; max-width: 180px; padding: 6px 28px 6px 9px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--paper-strong); color: var(--soft-ink); font: inherit; }
+.projects-technology-filter { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-family: var(--mono); font-size: 8px; letter-spacing: .08em; text-transform: uppercase; }
+.projects-technology-filter select { min-height: 34px; max-width: 180px; padding: 6px 30px 6px 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--paper); color: var(--muted); font: inherit; font-size: 9px; letter-spacing: .02em; cursor: pointer; transition: border-color .18s ease, color .18s ease; }
+.projects-technology-filter select:hover, .projects-technology-filter select:focus { border-color: var(--green); color: var(--ink); outline: none; }
 .project-grid--listing { row-gap: 45px; }
 .projects-footnote { display: flex; align-items: center; gap: 12px; margin-top: 70px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-family: var(--mono); font-size: 9px; line-height: 1.7; }
 .projects-footnote svg { width: 15px; height: 15px; flex: 0 0 auto; color: var(--coral); }
@@ -671,6 +672,8 @@ img, svg { display: block; }
   .projects-toolbar__label { width: 100%; }
   .filter-list { gap: 6px; }
   .filter-chip { padding: 7px 9px; font-size: 8px; }
+  .projects-technology-filter { width: 100%; justify-content: space-between; }
+  .projects-technology-filter select { flex: 1; max-width: none; }
   .projects-count { align-self: center; }
   .project-grid--listing { row-gap: 32px; }
   .projects-footnote { align-items: flex-start; margin-top: 43px; font-size: 8px; }
@@ -785,38 +788,3 @@ img, svg { display: block; }
   .admin-table-action { padding: 5px 4px; font-size: 7px; }
 }
 
-/* Readability baseline: keep body copy, controls, and key metadata legible at
-   normal browser zoom across desktop and mobile layouts. */
-body { font-size: 16px; line-height: 1.5; }
-.preview-ribbon, .brand-mark__wordmark, .hero-kicker, .eyebrow, .hero-caption,
-.intro-band__marker, .intro-band__aside, .project-card__meta, .article-card__topline,
-.article-card__meta, .detail-hero__meta, .article-header__meta, .detail-list__year,
-.detail-step, .projects-toolbar__label, .projects-count, .journal-intro-note span,
-.exploration-header-note, .source-note { font-size: 12px; }
-.primary-nav__link, .nav-contact, .text-link, .button { font-size: 14px; }
-.section-heading p, .project-card > p, .article-card > p, .explore-band__copy p,
-.contact-invitation > p, .page-intro > p, .about-story__body p, .detail-list li p,
-.detail-overview p, .detail-narrative p, .detail-outcome > p, .exploration-row__copy p,
-.exploration-bottom-note p, .article-header > p, .article-body p, .contact-aside > p,
-.not-found-page p, .empty-state p, .loading-state { font-size: 16px; }
-.tag, .filter-chip, .back-link, .detail-links a, .detail-link-placeholder,
-.exploration-status, .contact-aside__hint, .contact-aside__availability,
-.contact-social, .form-field__hint, .form-privacy, .form-notice { font-size: 12px; }
-.form-field label, .admin-project-form label { font-size: 14px; }
-.form-field input, .form-field textarea, .admin-project-form input,
-.admin-project-form textarea, .admin-project-form select { font-size: 16px; }
-.optional-label { font-size: 11px; }
-
-/* The editor is used for content entry, so its navigation, tables, and notices
-   receive the same minimum readable sizes as the public site. */
-.admin-back-link, .admin-preview-label, .admin-brand, .admin-sidebar__label,
-.admin-breadcrumb, .admin-connected, .admin-view-site, .admin-count,
-.admin-table th, .admin-table td:first-child small, .admin-status,
-.admin-record-list article small, .admin-empty-state p, .admin-empty,
-.admin-inline-notice { font-size: 12px; }
-.admin-side-nav__item, .admin-signout, .admin-page-title p,
-.admin-stats article > span, .admin-stats article > small, .admin-text-button,
-.admin-table td, .admin-table td:first-child b, .admin-record-list article b,
-.admin-project-form .button { font-size: 14px; }
-.admin-profile b { font-size: 13px; }
-.admin-profile small { font-size: 12px; }

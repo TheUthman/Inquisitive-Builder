@@ -40,8 +40,8 @@ export default function ProjectsPage() {
             </button>
           ))}
         </div>
-        <label className="projects-technology-filter">Technology
-          <select value={activeTechnology} onChange={(event) => setActiveTechnology(event.target.value)}>
+        <label className="projects-technology-filter"><span>Technology</span>
+          <select aria-label="Filter projects by technology" value={activeTechnology} onChange={(event) => setActiveTechnology(event.target.value)}>
             <option value="">All technologies</option>
             {technologies.map((technology) => <option key={technology.id} value={technology.id}>{technology.name}</option>)}
           </select>
