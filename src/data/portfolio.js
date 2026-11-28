@@ -12,59 +12,9 @@ export const profile = {
   socialLinks: [{ label: 'GitHub', url: '' }, { label: 'LinkedIn', url: '' }],
 }
 
-export const projects = [
-  {
-    id: 'signal-notes',
-    slug: 'signal-notes',
-    title: 'Signal / noise',
-    category: 'Product',
-    summary: 'A quieter way to keep up with the ideas worth keeping.',
-    year: '2026',
-    featured: true,
-    art: 'signal',
-    color: '#e6b16e',
-    role: 'Product design · Frontend engineering',
-    challenge: 'Reading lists tend to grow faster than the attention available to read them. This sample concept explores a calmer way to collect, sort and return to useful ideas.',
-    approach: 'A small, keyboard-friendly workspace puts saved links, personal notes and reading progress in one place. The visual system uses warm paper tones and a restrained signal-orange accent.',
-    outcome: 'A sample case study for exploring clear information hierarchy, useful empty states and interfaces that invite a slower pace.',
-    stack: ['React', 'TypeScript', 'Vite', 'CSS tokens'],
-    links: [],
-  },
-  {
-    id: 'common-ground',
-    slug: 'common-ground',
-    title: 'Common ground',
-    category: 'Community',
-    summary: 'A neighborhood noticeboard for sharing the things that bring people together.',
-    year: '2025',
-    featured: true,
-    art: 'common',
-    color: '#93b8a2',
-    role: 'Research · Interaction design · Development',
-    challenge: 'Local information is often scattered across group chats, flyers and social feeds. This concept looks at how nearby events can feel easier to discover without adding another noisy feed.',
-    approach: 'Events are organized around place and time, with simple topic filters and clear accessibility information. A map is intentionally replaced by a readable neighborhood list.',
-    outcome: 'A sample project focused on progressive disclosure, responsive layouts and making practical details easy to scan.',
-    stack: ['React', 'Vite', 'REST API', 'Accessibility'],
-    links: [],
-  },
-  {
-    id: 'tiny-systems',
-    slug: 'tiny-systems',
-    title: 'Tiny systems',
-    category: 'Experiment',
-    summary: 'A collection of small tools for noticing patterns in everyday routines.',
-    year: '2025',
-    featured: true,
-    art: 'tiny',
-    color: '#a6a5ca',
-    role: 'Concept · Creative coding',
-    challenge: 'Personal tracking can quickly become a second job. This experiment asks how a tool can make a pattern visible without turning a person into a dashboard.',
-    approach: 'A handful of one-purpose widgets use simple shapes, gentle motion and plain-language reflections instead of streaks or scores.',
-    outcome: 'An ongoing sample playground for trying out low-pressure interactions and data visualization ideas.',
-    stack: ['React', 'Framer Motion', 'SVG', 'CSS'],
-    links: [],
-  },
-]
+// Projects are managed exclusively through the portfolio API.
+// Keeping this empty prevents draft/sample content from appearing when the API is unavailable.
+export const projects = []
 
 export const articles = [
   {

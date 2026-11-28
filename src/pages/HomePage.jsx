@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { ArrowDown, ArrowRight, ArrowUpRight, Compass, Lightbulb, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ArticleCard as JournalCard, ProjectCard, SectionHeading, SourceNote } from '../components/PortfolioUI'
+import { EmptyState } from '../components/LoadingState'
 import { articles, explorations, normalizeCollection, profile, projects } from '../data/portfolio'
 import { usePortfolioData } from '../hooks/usePortfolioData'
 
@@ -54,9 +55,11 @@ export default function HomePage() {
       </section>
 
       <section className="section-block page-wrap" id="selected-work">
-        <SectionHeading eyebrow="Selected work · 01—03" title="A few things made with care." description="A sample set of projects to show the shape of this portfolio." action={<Link className="text-link" to="/projects">All projects <ArrowRight aria-hidden="true" /></Link>} />
+        <SectionHeading eyebrow="Selected work" title="A few things made with care." description="A selection of projects, experiments, and useful questions turned into things to explore." action={<Link className="text-link" to="/projects">All projects <ArrowRight aria-hidden="true" /></Link>} />
         <div className="project-grid">
-          {featuredProjects.map((project, index) => <ProjectCard key={project.id || project.slug} project={project} index={index} />)}
+          {featuredProjects.length
+            ? featuredProjects.map((project, index) => <ProjectCard key={project.id || project.slug} project={project} index={index} />)
+            : <EmptyState title="New work is on its way." detail="Check back soon for the first published project." />}
         </div>
       </section>
 
