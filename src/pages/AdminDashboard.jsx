@@ -24,6 +24,7 @@ export default function AdminDashboard() {
   const [showArticleForm, setShowArticleForm] = useState(false)
   const [showTechnologyForm, setShowTechnologyForm] = useState(false)
   const [editingProject, setEditingProject] = useState(null)
+  const [editingProfileSection, setEditingProfileSection] = useState(null)
   const [saving, setSaving] = useState(false)
   const [formNotice, setFormNotice] = useState('')
   const profileQuery = usePortfolioData('/profile', profile)
@@ -45,27 +46,33 @@ export default function AdminDashboard() {
   async function handleSaveProfile(event) {
     event.preventDefault()
     const values = new FormData(event.currentTarget)
+    const value = (name, fallback = '') => values.has(name) ? values.get(name) : fallback
+    const socialUrl = (label) => profileData.socialLinks?.find((link) => link.label === label)?.url || ''
     setSaving(true)
     setFormNotice('')
     try {
       await apiRequest('/admin/profile', {
         method: 'PUT',
         body: {
-          displayName: values.get('name'),
-          headline: values.get('headline'),
-          shortBio: values.get('shortBio'),
-          biography: values.get('biography'),
-          location: values.get('location'),
-          availability: values.get('availability'),
-          educationQualification: values.get('educationQualification'),
-          educationInstitution: values.get('educationInstitution'),
-          educationYear: values.get('educationYear'),
-          currentFocus: values.get('currentFocus'),
-          interests: String(values.get('interests')).split(',').map((interest) => interest.trim()).filter(Boolean),
+          displayName: value('name', profileData.displayName || profileData.name || ''),
+          headline: value('headline', profileData.headline || ''),
+          shortBio: value('shortBio', profileData.shortBio || ''),
+          biography: value('biography', profileData.biography || ''),
+          location: value('location', profileData.location || ''),
+          availability: value('availability', profileData.availability || ''),
+          educationQualification: value('educationQualification', profileData.educationQualification || ''),
+          educationInstitution: value('educationInstitution', profileData.educationInstitution || ''),
+          educationYear: value('educationYear', profileData.educationYear || ''),
+          currentFocus: value('currentFocus', profileData.currentFocus || ''),
+          interests: String(value('interests', (profileData.interests || []).join(', '))).split(',').map((interest) => interest.trim()).filter(Boolean),
+          contactEmail: String(value('contactEmail', profileData.contactEmail || profileData.email || '')).trim() || null,
+          githubUrl: String(value('githubUrl', socialUrl('GitHub'))).trim() || null,
+          linkedinUrl: String(value('linkedinUrl', socialUrl('LinkedIn'))).trim() || null,
         },
       })
       await profileQuery.mutate()
       setFormNotice('Profile updated in the connected portfolio API.')
+      setEditingProfileSection(null)
     } catch (error) {
       setFormNotice(`${error.message} The profile was not saved.`)
     } finally {
@@ -244,24 +251,16 @@ export default function AdminDashboard() {
 
           {activeSection === 'profile' && <>
             <div className="admin-page-title"><div><span className="eyebrow">YOUR STORY / PROFILE</span><h1>Public profile</h1><p>Keep the introduction, details, and places to find you up to date.</p></div><span className="admin-count">PROFILE SETTINGS</span></div>
-            
-            <form className="admin-project-form admin-profile-form" onSubmit={handleSaveProfile}>
-              <div className="admin-project-form__top"><div><span className="eyebrow">A GOOD INTRODUCTION</span><h2>What should people know?</h2></div></div>
-              <label>Display name<input name="name" required maxLength={120} defaultValue={profileData.displayName || profileData.name || ''} /></label>
-              <label>Availability<input name="availability" maxLength={180} defaultValue={profileData.availability || ''} placeholder="Open to thoughtful collaborations" /></label>
-              <label>Headline<input name="headline" maxLength={180} defaultValue={profileData.headline || ''} /></label>
-              <label>Short introduction<textarea name="shortBio" rows="2" maxLength={300} defaultValue={profileData.shortBio || ''} /></label>
-              <label>Biography<textarea name="biography" rows="5" maxLength={5000} defaultValue={profileData.biography || ''} /></label>
-              <label>Location<input name="location" maxLength={160} defaultValue={profileData.location || ''} /></label>
-              <div className="admin-form-divider"><span className="eyebrow">ABOUT PAGE DETAILS</span></div>
-              <label>Qualification or learning path<input name="educationQualification" maxLength={180} defaultValue={profileData.educationQualification || ''} placeholder="BSc Computer Science" /></label>
-              <label>Institution<input name="educationInstitution" maxLength={180} defaultValue={profileData.educationInstitution || ''} placeholder="Your university or learning platform" /></label>
-              <label>Education timeframe<input name="educationYear" maxLength={60} defaultValue={profileData.educationYear || ''} placeholder="2020—2024" /></label>
-              <label>Current focus<textarea name="currentFocus" rows="3" maxLength={1000} defaultValue={profileData.currentFocus || ''} placeholder="What you are building, learning, or exploring now." /></label>
-              <label>Interests, separated by commas<input name="interests" maxLength={1000} defaultValue={(profileData.interests || []).join(', ')} placeholder="Thoughtful interfaces, dependable systems" /></label>
-              {formNotice && <p className="admin-inline-notice" role="status"><Check aria-hidden="true" /> {formNotice}</p>}
-              <button className="button button--ink" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save profile'} <ArrowUpRight aria-hidden="true" /></button>
-            </form>
+            {formNotice && <p className="admin-inline-notice" role="status"><Check aria-hidden="true" /> {formNotice}</p>}
+            <ProfileSettingsSection title="What should people know?" eyebrow="A GOOD INTRODUCTION" editing={editingProfileSection === 'basics'} onEdit={() => { setEditingProfileSection('basics'); setFormNotice('') }} onCancel={() => setEditingProfileSection(null)} onSubmit={handleSaveProfile} saving={saving} summary={[['Display name', profileData.displayName || profileData.name], ['Headline', profileData.headline], ['Location', profileData.location]]}>
+              <label>Display name<input name="name" required maxLength={120} defaultValue={profileData.displayName || profileData.name || ''} /></label><label>Availability<input name="availability" maxLength={180} defaultValue={profileData.availability || ''} placeholder="Open to thoughtful collaborations" /></label><label>Headline<input name="headline" required maxLength={180} defaultValue={profileData.headline || ''} /></label><label>Short introduction<textarea name="shortBio" required rows="2" maxLength={300} defaultValue={profileData.shortBio || ''} /></label><label>Biography<textarea name="biography" rows="5" maxLength={5000} defaultValue={profileData.biography || ''} /></label><label>Location<input name="location" maxLength={160} defaultValue={profileData.location || ''} /></label>
+            </ProfileSettingsSection>
+            <ProfileSettingsSection title="About page details" eyebrow="LEARNING, ALWAYS" editing={editingProfileSection === 'about'} onEdit={() => { setEditingProfileSection('about'); setFormNotice('') }} onCancel={() => setEditingProfileSection(null)} onSubmit={handleSaveProfile} saving={saving} summary={[['Learning path', profileData.educationQualification], ['Institution', profileData.educationInstitution], ['Current focus', profileData.currentFocus], ['Interests', (profileData.interests || []).join(' · ')]]}>
+              <label>Qualification or learning path<input name="educationQualification" maxLength={180} defaultValue={profileData.educationQualification || ''} placeholder="BSc Computer Science" /></label><label>Institution<input name="educationInstitution" maxLength={180} defaultValue={profileData.educationInstitution || ''} placeholder="Your university or learning platform" /></label><label>Education timeframe<input name="educationYear" maxLength={60} defaultValue={profileData.educationYear || ''} placeholder="2020—2024" /></label><label>Current focus<textarea name="currentFocus" rows="3" maxLength={1000} defaultValue={profileData.currentFocus || ''} placeholder="What you are building, learning, or exploring now." /></label><label>Interests, separated by commas<input name="interests" maxLength={1000} defaultValue={(profileData.interests || []).join(', ')} placeholder="Thoughtful interfaces, dependable systems" /></label>
+            </ProfileSettingsSection>
+            <ProfileSettingsSection title="Contact page details" eyebrow="WAYS TO GET IN TOUCH" editing={editingProfileSection === 'contact'} onEdit={() => { setEditingProfileSection('contact'); setFormNotice('') }} onCancel={() => setEditingProfileSection(null)} onSubmit={handleSaveProfile} saving={saving} summary={[['Email', profileData.contactEmail || profileData.email], ['GitHub', profileData.socialLinks?.find((link) => link.label === 'GitHub')?.url], ['LinkedIn', profileData.socialLinks?.find((link) => link.label === 'LinkedIn')?.url]]}>
+              <label>Contact email<input name="contactEmail" type="email" maxLength={254} defaultValue={profileData.contactEmail || profileData.email || ''} placeholder="hello@example.com" /></label><label>GitHub URL<input name="githubUrl" type="url" maxLength={2048} defaultValue={profileData.socialLinks?.find((link) => link.label === 'GitHub')?.url || ''} placeholder="https://github.com/your-name" /></label><label>LinkedIn URL<input name="linkedinUrl" type="url" maxLength={2048} defaultValue={profileData.socialLinks?.find((link) => link.label === 'LinkedIn')?.url || ''} placeholder="https://linkedin.com/in/your-name" /></label>
+            </ProfileSettingsSection>
           </>}
 
           {activeSection === 'technologies' && <>
@@ -301,4 +300,13 @@ function ProjectTable({ projects, onAdd, onEdit, onDelete }) {
 function MessageList({ messages }) {
   if (!messages.length) return <div className="admin-empty-state admin-empty-state--small"><Mail aria-hidden="true" /><h3>Nothing waiting for a reply.</h3><p>New notes from your contact form will show up here.</p></div>
   return <div className="admin-record-list">{messages.map((message) => <article key={message.id || message.senderEmail}><span className="admin-record-icon"><Mail aria-hidden="true" /></span><div><b>{message.senderName || 'New message'} <span>— {message.subject || 'Hello'}</span></b><small>{message.senderEmail} · {message.submittedAt || 'Recently received'}</small></div><ArrowUpRight aria-hidden="true" /></article>)}</div>
+}
+
+function ProfileSettingsSection({ title, eyebrow, editing, onEdit, onCancel, onSubmit, saving, summary, children }) {
+  return (
+    <section className="admin-panel admin-profile-section">
+      <div className="admin-panel__heading"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2></div>{editing ? <button className="admin-text-button" type="button" onClick={onCancel}>Cancel</button> : <button className="admin-text-button" type="button" onClick={onEdit}><Pencil aria-hidden="true" /> Edit</button>}</div>
+      {editing ? <form className="admin-project-form admin-profile-form" onSubmit={onSubmit}>{children}<button className="button button--ink" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save changes'} <ArrowUpRight aria-hidden="true" /></button></form> : <dl className="admin-profile-summary">{summary.filter(([, value]) => value).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}{!summary.some(([, value]) => value) && <p className="admin-empty">No details added yet.</p>}</dl>}
+    </section>
+  )
 }

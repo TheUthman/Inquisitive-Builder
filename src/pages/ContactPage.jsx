@@ -19,7 +19,7 @@ export default function ContactPage() {
   const [notice, setNotice] = useState(null)
   const profileResponse = usePortfolioData('/profile', profile)
   const person = profileResponse.data?.data || profileResponse.data || profile
-  const email = person.email || profile.email
+  const email = person.contactEmail || person.email || profile.email
   const socialLinks = person.socialLinks || person.social_links || profile.socialLinks
 
   async function handleSubmit(event) {
@@ -55,9 +55,8 @@ export default function ContactPage() {
         <aside className="contact-aside">
           <div className="contact-aside__icon"><Mail aria-hidden="true" /></div>
           <span className="eyebrow">The easiest way in</span>
-          <p>Send a note using the form. The message will only be saved when the portfolio API is connected.</p>
+          <p>Send a note using the form.</p>
           <a className="contact-email" href={`mailto:${email}`}>{email} <ArrowUpRight aria-hidden="true" /></a>
-          <span className="contact-aside__hint">Sample address · replace before launch</span>
           <div className="contact-aside__availability"><span className="status-pulse" /> {person.availability || profile.availability}</div>
           <div className="contact-socials">
             <span className="eyebrow">Around the web</span>
