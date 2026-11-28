@@ -14,7 +14,7 @@ const principles = [
 export default function AboutPage() {
   const profileResponse = usePortfolioData('/profile', profile)
   const person = profileResponse.data?.data || profileResponse.data || profile
-  const education = (Array.isArray(person.education) ? person.education[0] : person.education) || profile.education[0]
+  const education = person.educationQualification ? { qualification: person.educationQualification, institution: person.educationInstitution, year: person.educationYear } : ((Array.isArray(person.education) ? person.education[0] : person.education) || profile.education[0])
   const interests = Array.isArray(person.interests) ? person.interests : profile.interests
 
   return (
@@ -30,7 +30,7 @@ export default function AboutPage() {
           <span className="about-location"><Coffee aria-hidden="true" /> {person.location || profile.location}</span>
         </div>
         <div className="about-story__body">
-          <p className="story-lede">I&apos;m <mark>{person.name || profile.name}</mark> — {person.role || profile.role}, drawn to ideas that ask for both logic and imagination.</p>
+          <p className="story-lede">I&apos;m <mark>{person.displayName || person.name || profile.name}</mark> — {person.role || profile.role}, drawn to ideas that ask for both logic and imagination.</p>
           <p>{person.biography || profile.biography}</p>
           <p>This is a living profile. Add the moments that shaped how you work, the problems you like to solve, and the small discoveries that keep you interested.</p>
           <div className="about-story__signature">Curious by default <span>— updated as I go</span></div>

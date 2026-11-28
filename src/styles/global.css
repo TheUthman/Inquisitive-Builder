@@ -11,8 +11,8 @@
   --paper-strong: #fbf9f4;
   --paper-alt: #ebe7dd;
   --ink: #262b25;
-  --muted: #777b72;
-  --soft-ink: #4b5148;
+  --muted: #62685f;
+  --soft-ink: #39433a;
   --line: #dcd8ce;
   --line-strong: #c8c3b8;
   --green: #52755d;
@@ -136,6 +136,7 @@ img, svg { display: block; }
 .project-card { min-width: 0; display: block; }
 .project-card__art { position: relative; aspect-ratio: 1.16 / 1; margin-bottom: 17px; overflow: hidden; background: #e6e3d8; transition: transform .3s ease; }
 .project-card__image { width: 100%; height: 100%; object-fit: cover; display: block; }
+.admin-tag-remove { margin-left: 7px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; line-height: 1; }
 .project-card:hover .project-card__art { transform: translateY(-4px); }
 .project-card--signal .project-card__art { background: #e2e1d7; }
 .project-card--common .project-card__art { background: #e9ded1; }
@@ -256,6 +257,8 @@ img, svg { display: block; }
 .filter-chip:hover { border-color: var(--green); color: var(--ink); }
 .filter-chip.is-active { border-color: var(--green-dark); background: var(--green-dark); color: #fff; }
 .projects-count { margin-left: auto; color: var(--muted); font-family: var(--mono); font-size: 8px; letter-spacing: .08em; white-space: nowrap; }
+.projects-technology-filter { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+.projects-technology-filter select { min-height: 34px; max-width: 180px; padding: 6px 28px 6px 9px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--paper-strong); color: var(--soft-ink); font: inherit; }
 .project-grid--listing { row-gap: 45px; }
 .projects-footnote { display: flex; align-items: center; gap: 12px; margin-top: 70px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-family: var(--mono); font-size: 9px; line-height: 1.7; }
 .projects-footnote svg { width: 15px; height: 15px; flex: 0 0 auto; color: var(--coral); }
@@ -781,3 +784,39 @@ img, svg { display: block; }
   .admin-table__actions { gap: 3px; }
   .admin-table-action { padding: 5px 4px; font-size: 7px; }
 }
+
+/* Readability baseline: keep body copy, controls, and key metadata legible at
+   normal browser zoom across desktop and mobile layouts. */
+body { font-size: 16px; line-height: 1.5; }
+.preview-ribbon, .brand-mark__wordmark, .hero-kicker, .eyebrow, .hero-caption,
+.intro-band__marker, .intro-band__aside, .project-card__meta, .article-card__topline,
+.article-card__meta, .detail-hero__meta, .article-header__meta, .detail-list__year,
+.detail-step, .projects-toolbar__label, .projects-count, .journal-intro-note span,
+.exploration-header-note, .source-note { font-size: 12px; }
+.primary-nav__link, .nav-contact, .text-link, .button { font-size: 14px; }
+.section-heading p, .project-card > p, .article-card > p, .explore-band__copy p,
+.contact-invitation > p, .page-intro > p, .about-story__body p, .detail-list li p,
+.detail-overview p, .detail-narrative p, .detail-outcome > p, .exploration-row__copy p,
+.exploration-bottom-note p, .article-header > p, .article-body p, .contact-aside > p,
+.not-found-page p, .empty-state p, .loading-state { font-size: 16px; }
+.tag, .filter-chip, .back-link, .detail-links a, .detail-link-placeholder,
+.exploration-status, .contact-aside__hint, .contact-aside__availability,
+.contact-social, .form-field__hint, .form-privacy, .form-notice { font-size: 12px; }
+.form-field label, .admin-project-form label { font-size: 14px; }
+.form-field input, .form-field textarea, .admin-project-form input,
+.admin-project-form textarea, .admin-project-form select { font-size: 16px; }
+.optional-label { font-size: 11px; }
+
+/* The editor is used for content entry, so its navigation, tables, and notices
+   receive the same minimum readable sizes as the public site. */
+.admin-back-link, .admin-preview-label, .admin-brand, .admin-sidebar__label,
+.admin-breadcrumb, .admin-connected, .admin-view-site, .admin-count,
+.admin-table th, .admin-table td:first-child small, .admin-status,
+.admin-record-list article small, .admin-empty-state p, .admin-empty,
+.admin-inline-notice { font-size: 12px; }
+.admin-side-nav__item, .admin-signout, .admin-page-title p,
+.admin-stats article > span, .admin-stats article > small, .admin-text-button,
+.admin-table td, .admin-table td:first-child b, .admin-record-list article b,
+.admin-project-form .button { font-size: 14px; }
+.admin-profile b { font-size: 13px; }
+.admin-profile small { font-size: 12px; }

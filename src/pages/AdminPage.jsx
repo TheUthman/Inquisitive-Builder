@@ -122,14 +122,12 @@ export default function AdminPage() {
               </button>
             </form>
           )}
-          <p className="admin-security-note"><LockKeyhole aria-hidden="true" /> No passwords are stored by this portfolio.</p>
         </section>
         <aside className="admin-login-aside" aria-label="Admin workspace information">
           <div className="admin-aside-stamp">A / 01</div>
           <div className="admin-aside-art" aria-hidden="true"><span /><span /><b>edit<br />with care</b></div>
           <span className="eyebrow">The back of the notebook</span>
           <h2>A quieter way<br />to keep things<br /><em>up to date.</em></h2>
-          <p>Only your invited administrator account should have access to this private workspace.</p>
           <Link className="admin-aside-link" to="/">Return to the public site <ArrowUpRight aria-hidden="true" /></Link>
         </aside>
       </div>

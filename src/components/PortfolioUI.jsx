@@ -43,7 +43,10 @@ export function ProjectCard({ project, index = 0 }) {
       <h3>{project.title}</h3>
       <p>{project.summary}</p>
       <div className="tag-list" aria-label="Project technologies">
-        {(project.stack || []).slice(0, 3).map((tag) => <span className="tag" key={tag}>{tag}</span>)}
+        {(project.technologies || project.stack || []).slice(0, 3).map((technology) => {
+          const name = typeof technology === 'string' ? technology : technology.name
+          return <span className="tag" key={typeof technology === 'string' ? technology : technology.id || name}>{name}</span>
+        })}
       </div>
     </Link>
   )

@@ -22,6 +22,7 @@ export default function AdminDashboard() {
   const [activeSection, setActiveSection] = useState('overview')
   const [showProjectForm, setShowProjectForm] = useState(false)
   const [showArticleForm, setShowArticleForm] = useState(false)
+  const [showTechnologyForm, setShowTechnologyForm] = useState(false)
   const [editingProject, setEditingProject] = useState(null)
   const [saving, setSaving] = useState(false)
   const [formNotice, setFormNotice] = useState('')
@@ -56,6 +57,11 @@ export default function AdminDashboard() {
           biography: values.get('biography'),
           location: values.get('location'),
           availability: values.get('availability'),
+          educationQualification: values.get('educationQualification'),
+          educationInstitution: values.get('educationInstitution'),
+          educationYear: values.get('educationYear'),
+          currentFocus: values.get('currentFocus'),
+          interests: String(values.get('interests')).split(',').map((interest) => interest.trim()).filter(Boolean),
         },
       })
       await profileQuery.mutate()
@@ -81,10 +87,12 @@ export default function AdminDashboard() {
         body: {
           title,
           slug: title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
+          category: values.get('category'),
           summary: values.get('summary'),
           description: values.get('summary'),
           outcome: values.get('goal'),
           imageUrl: String(values.get('imageUrl')).trim() || null,
+          technologyIds: values.getAll('technologyIds'),
           status: String(values.get('status')).toUpperCase(),
           featured: values.get('featured') === 'on',
         },
@@ -147,6 +155,49 @@ export default function AdminDashboard() {
     }
   }
 
+  async function handleCreateTechnology(event) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const values = new FormData(form)
+    setSaving(true)
+    setFormNotice('')
+    try {
+      await apiRequest('/admin/technologies', {
+        method: 'POST',
+        body: {
+          name: values.get('name'),
+          category: values.get('category'),
+          iconName: String(values.get('iconName')).trim() || null,
+          description: String(values.get('description')).trim() || null,
+          sortOrder: Number(values.get('sortOrder') || 0),
+        },
+      })
+      await technologiesQuery.mutate()
+      form.reset()
+      setShowTechnologyForm(false)
+      setFormNotice('Technology added to the catalog.')
+    } catch (error) {
+      setFormNotice(`${error.message} The technology was not added.`)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleDeleteTechnology(technology) {
+    if (!window.confirm(`Remove “${technology.name}” from the technology catalog?`)) return
+    setSaving(true)
+    setFormNotice('')
+    try {
+      await apiRequest(`/admin/technologies/${encodeURIComponent(technology.id)}`, { method: 'DELETE' })
+      await technologiesQuery.mutate()
+      setFormNotice('Technology removed from the catalog.')
+    } catch (error) {
+      setFormNotice(`${error.message} The technology was not removed.`)
+    } finally {
+      setSaving(false)
+    }
+  }
+
   async function handleSignOut() {
     await signOut()
     navigate('/admin', { replace: true })
@@ -193,7 +244,7 @@ export default function AdminDashboard() {
 
           {activeSection === 'profile' && <>
             <div className="admin-page-title"><div><span className="eyebrow">YOUR STORY / PROFILE</span><h1>Public profile</h1><p>Keep the introduction, details, and places to find you up to date.</p></div><span className="admin-count">PROFILE SETTINGS</span></div>
-            {formNotice && <p className="admin-inline-notice" role="status"><Check aria-hidden="true" /> {formNotice}</p>}
+            
             <form className="admin-project-form admin-profile-form" onSubmit={handleSaveProfile}>
               <div className="admin-project-form__top"><div><span className="eyebrow">A GOOD INTRODUCTION</span><h2>What should people know?</h2></div></div>
               <label>Display name<input name="name" required maxLength={120} defaultValue={profileData.displayName || profileData.name || ''} /></label>
@@ -202,19 +253,28 @@ export default function AdminDashboard() {
               <label>Short introduction<textarea name="shortBio" rows="2" maxLength={300} defaultValue={profileData.shortBio || ''} /></label>
               <label>Biography<textarea name="biography" rows="5" maxLength={5000} defaultValue={profileData.biography || ''} /></label>
               <label>Location<input name="location" maxLength={160} defaultValue={profileData.location || ''} /></label>
+              <div className="admin-form-divider"><span className="eyebrow">ABOUT PAGE DETAILS</span></div>
+              <label>Qualification or learning path<input name="educationQualification" maxLength={180} defaultValue={profileData.educationQualification || ''} placeholder="BSc Computer Science" /></label>
+              <label>Institution<input name="educationInstitution" maxLength={180} defaultValue={profileData.educationInstitution || ''} placeholder="Your university or learning platform" /></label>
+              <label>Education timeframe<input name="educationYear" maxLength={60} defaultValue={profileData.educationYear || ''} placeholder="2020—2024" /></label>
+              <label>Current focus<textarea name="currentFocus" rows="3" maxLength={1000} defaultValue={profileData.currentFocus || ''} placeholder="What you are building, learning, or exploring now." /></label>
+              <label>Interests, separated by commas<input name="interests" maxLength={1000} defaultValue={(profileData.interests || []).join(', ')} placeholder="Thoughtful interfaces, dependable systems" /></label>
+              {formNotice && <p className="admin-inline-notice" role="status"><Check aria-hidden="true" /> {formNotice}</p>}
               <button className="button button--ink" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save profile'} <ArrowUpRight aria-hidden="true" /></button>
             </form>
           </>}
 
           {activeSection === 'technologies' && <>
-            <div className="admin-page-title"><div><span className="eyebrow">YOUR TOOLKIT / CATALOG</span><h1>Technologies</h1><p>These labels can be attached to project entries to help people scan your work.</p></div><span className="admin-count">{technologyList.length} labels</span></div>
-            <section className="admin-panel admin-panel--standalone"><div className="admin-panel__heading"><div><span className="eyebrow">AVAILABLE LABELS</span><h2>Technology catalog</h2></div><Cpu aria-hidden="true" /></div><div className="admin-tech-list">{technologyList.map((technology) => { const name = typeof technology === 'string' ? technology : technology.name; return <span className="tag" key={technology.id || name}>{name}</span> })}{!technologyList.length && <p className="admin-empty">Add technology names in the project editor. The catalog will appear here when the API returns them.</p>}</div></section>
+            <div className="admin-page-title"><div><span className="eyebrow">YOUR TOOLKIT / CATALOG</span><h1>Technologies</h1><p>Maintain the technologies that describe your work.</p></div><button className="button button--ink" type="button" onClick={() => { setShowTechnologyForm((shown) => !shown); setFormNotice('') }}><Plus aria-hidden="true" /> Add technology</button></div>
+            {formNotice && <p className="admin-inline-notice" role="status"><Check aria-hidden="true" /> {formNotice}</p>}
+            {showTechnologyForm && <form className="admin-project-form" onSubmit={handleCreateTechnology}><div className="admin-project-form__top"><div><span className="eyebrow">EXPAND YOUR TOOLKIT</span><h2>Add a technology.</h2></div><button type="button" className="admin-close-form" aria-label="Close technology form" onClick={() => setShowTechnologyForm(false)}>×</button></div><label>Name<input name="name" required maxLength={100} placeholder="React" /></label><label>Category<input name="category" required maxLength={100} placeholder="Frontend" /></label><label>Icon name <span className="optional-label">OPTIONAL</span><input name="iconName" maxLength={120} placeholder="react" /></label><label>Description <span className="optional-label">OPTIONAL</span><textarea name="description" rows="3" maxLength={500} placeholder="A short description of how you use it." /></label><label>Display order<input name="sortOrder" type="number" defaultValue="0" /></label><button className="button button--ink" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Add technology'} <ArrowUpRight aria-hidden="true" /></button></form>}
+            <section className="admin-panel admin-panel--standalone"><div className="admin-panel__heading"><div><span className="eyebrow">AVAILABLE LABELS</span><h2>Technology catalog</h2></div><span className="admin-count">{technologyList.length} labels</span></div><div className="admin-tech-list">{technologyList.map((technology) => { const name = typeof technology === 'string' ? technology : technology.name; return <span className="tag" key={technology.id || name}>{name}{technology.id && <button className="admin-tag-remove" type="button" onClick={() => handleDeleteTechnology(technology)} disabled={saving} aria-label={`Remove ${name}`}>×</button>}</span> })}{!technologyList.length && <p className="admin-empty">Add technology names to begin your catalog.</p>}</div></section>
           </>}
 
           {activeSection === 'projects' && <>
             <div className="admin-page-title"><div><span className="eyebrow">YOUR WORK / CONTENT</span><h1>Projects</h1><p>Keep your selected work clear, current, and easy to explore.</p></div><button className="button button--ink" type="button" onClick={() => { setEditingProject(null); setShowProjectForm((shown) => !shown); setFormNotice('') }}><Plus aria-hidden="true" /> New project</button></div>
             {formNotice && <p className="admin-inline-notice" role="status"><Check aria-hidden="true" /> {formNotice}</p>}
-            {showProjectForm && <form className="admin-project-form" onSubmit={handleSaveProject}><div className="admin-project-form__top"><div><span className="eyebrow">{editingProject ? 'REFINE THE DETAILS' : 'A NEW IDEA'}</span><h2>{editingProject ? 'Update this project.' : 'Start a project entry.'}</h2></div><button type="button" className="admin-close-form" aria-label="Close project form" onClick={() => { setShowProjectForm(false); setEditingProject(null) }}>×</button></div><label>Project title<input name="title" required maxLength={120} defaultValue={editingProject?.title || ''} placeholder="A name worth remembering" /></label><label>Short summary<textarea name="summary" rows="3" required maxLength={300} defaultValue={editingProject?.summary || ''} placeholder="What was the question or useful idea?" /></label><label>Preview image URL<input name="imageUrl" type="url" maxLength={2048} defaultValue={editingProject?.imageUrl || ''} placeholder="https://images.example.com/project.webp" /></label><label>Project outcome<textarea name="goal" rows="3" maxLength={1000} defaultValue={editingProject?.outcome || ''} placeholder="What changed or became better?" /></label><label>Publication status<select name="status" defaultValue={String(editingProject?.status || 'draft').toLowerCase()}><option value="draft">Draft</option><option value="published">Published</option></select></label><label className="admin-checkbox"><input name="featured" type="checkbox" defaultChecked={Boolean(editingProject?.featured)} /> Feature this project on the homepage</label><button className="button button--ink" type="submit" disabled={saving}>{saving ? 'Saving…' : editingProject ? 'Update project' : 'Save project'} <ArrowUpRight aria-hidden="true" /></button></form>}
+            {showProjectForm && <form className="admin-project-form" onSubmit={handleSaveProject}><div className="admin-project-form__top"><div><span className="eyebrow">{editingProject ? 'REFINE THE DETAILS' : 'A NEW IDEA'}</span><h2>{editingProject ? 'Update this project.' : 'Start a project entry.'}</h2></div><button type="button" className="admin-close-form" aria-label="Close project form" onClick={() => { setShowProjectForm(false); setEditingProject(null) }}>×</button></div><label>Project title<input name="title" required maxLength={120} defaultValue={editingProject?.title || ''} placeholder="A name worth remembering" /></label><label>Category<input name="category" required maxLength={100} defaultValue={editingProject?.category || ''} placeholder="Product, experiment, community…" /></label><label>Short summary<textarea name="summary" rows="3" required maxLength={300} defaultValue={editingProject?.summary || ''} placeholder="What was the question or useful idea?" /></label><label>Preview image URL<input name="imageUrl" type="url" maxLength={2048} defaultValue={editingProject?.imageUrl || ''} placeholder="https://images.example.com/project.webp" /></label><label>Technologies<select name="technologyIds" multiple defaultValue={(editingProject?.technologies || []).map((technology) => typeof technology === 'string' ? technologyList.find((item) => item.name === technology)?.id : technology.id).filter(Boolean)}>{technologyList.map((technology) => <option key={technology.id} value={technology.id}>{technology.name}</option>)}</select><span className="form-field__hint">Hold Ctrl or Cmd to select more than one.</span></label><label>Project outcome<textarea name="goal" rows="3" maxLength={1000} defaultValue={editingProject?.outcome || ''} placeholder="What changed or became better?" /></label><label>Publication status<select name="status" defaultValue={String(editingProject?.status || 'draft').toLowerCase()}><option value="draft">Draft</option><option value="published">Published</option></select></label><label className="admin-checkbox"><input name="featured" type="checkbox" defaultChecked={Boolean(editingProject?.featured)} /> Feature this project on the homepage</label><button className="button button--ink" type="submit" disabled={saving}>{saving ? 'Saving…' : editingProject ? 'Update project' : 'Save project'} <ArrowUpRight aria-hidden="true" /></button></form>}
             <section className="admin-panel"><div className="admin-panel__heading"><div><span className="eyebrow">CONTENT LIBRARY</span><h2>All projects</h2></div><span className="admin-count">{projectList.length} entries</span></div><ProjectTable projects={projectList} onAdd={() => { setEditingProject(null); setShowProjectForm(true) }} onEdit={(project) => { setEditingProject(project); setShowProjectForm(true); setFormNotice('') }} onDelete={handleDeleteProject} /></section>
           </>}
 
